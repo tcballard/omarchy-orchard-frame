@@ -1,0 +1,14 @@
+{
+  "size": "2048x1536",
+  "driver": "dummy",
+  "interval": 2.0,
+  "duration_s": 300.04,
+  "presentations": 125,
+  "bad": 0,
+  "sampled_tree_peak_MiB": 154.39,
+  "main_peak_MiB": 90.19,
+  "child_peak_MiB": 90.19,
+  "idle_RSS_MiB": 90.05,
+  "idle_s": 15.19,
+  "idle_one_core_percent": 4.467
+}

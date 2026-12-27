@@ -1,0 +1,4 @@
+PASS decoded QR from running display
+PASS matched approval, TLS upload, immediate presentation
+PASS duplicate, revoke, offline back and forward
+PASS offline restart, retained upload and favourite

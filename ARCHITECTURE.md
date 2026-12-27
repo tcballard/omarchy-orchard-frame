@@ -1,9 +1,10 @@
-# Architecture
+# Orchard Frame
 
-StarterWidget.qml owns a per-instance, in-memory toggle. It uses the host BarWidget and WidgetButton APIs and follows the host bar orientation. The manifest declares only the implemented bar-widget kind.
+The iPad runs one standalone SDL application. It has no dependency on an Omarchy plugin host, a laptop or a network during playback.
 
-No files, network requests, background processes, global configuration or installation hooks are used. Destroying the widget releases its state. Keep process-wide work in an explicit service if the feature later needs one, and document ownership and shutdown before adding it.
+- `frame.py` owns the event loop, slideshow and touch gestures. `ui.py` draws controls when needed.
+- `photos.py` reads local originals, handles atomic writes and controls the optional backlight. A short-lived process decodes each photo within resource limits. The slideshow keeps the current photo and prepares a single successor.
+- `receiver.py` opens an opt-in HTTPS listener and serves `phone.html`. A temporary, approved sender can upload a photo. No endpoint returns stored images. The main loop picks up a new display copy after the import commits.
+- A private state directory holds preferences and imports separately from the selected album. Exiting revokes the pairing session and releases the screen inhibition request. Uninstall preserves the data directory.
 
-The starter only renders fixed symbols and fixed tooltip strings. For external text, use explicit Text.PlainText content items, including nested delegates and preview buttons. Do not rely on Qt AutoText.
-
-Node is a development dependency for portable checks; it is not used by the runtime widget. Workbench registration and command trust remain explicit user actions.
+The XPS prepares a runtime archive from committed files and checksum-verified ARM64 wheels. Node and Git are development tools. The tablet does not run the template or CI scripts.

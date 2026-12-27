@@ -26,7 +26,13 @@ export function check(base=root) {
     assert(read(f).includes('permissions:'),`Missing explicit permissions ${f}`);
     assert(!read(f).includes('pull_request_target'), 'Untrusted PR execution must not get a privileged workflow');
   }
-  if(c.kind==='plugin') {
+  if(c.kind==='python-app') {
+    const version=read('VERSION').trim();
+    assert(/^\d+\.\d+\.\d+$/.test(version));
+    assert(read('frame.py').includes('VERSION = "' + version + '"'));
+    for(const f of ['photos.py','receiver.py','ui.py','phone.html','requirements.txt','wheels.sha256']) assert(tree.includes(f), 'Missing '+f);
+    for(const f of ['build','orchard-frame','uninstall','scripts/prepare-ipad']) fs.accessSync(path.join(base,f),fs.constants.X_OK);
+  } else if(c.kind==='plugin') {
     const m=readJSON(path.join(base,'manifest.json'));
     assert.equal(m.schemaVersion,1);assert.equal(m.id,c.id);
     const kinds={'bar-widget':'barWidget',bar:'bar',panel:'panel',overlay:'overlay',menu:'menu',service:'service'};

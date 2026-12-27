@@ -3,3 +3,14 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 node scripts/check.mjs
 node --test tests/*.test.mjs
+python=python3
+if [[ -x .venv/bin/python ]]; then
+  python=.venv/bin/python
+elif [[ "${GITHUB_ACTIONS:-}" == true ]]; then
+  envdir=$(mktemp -d)
+  trap 'rm -rf -- "$envdir"' EXIT
+  python3 -m venv "$envdir"
+  python="$envdir/bin/python"
+  "$python" -m pip install --only-binary=:all: -r requirements.txt
+fi
+"$python" -m unittest discover -s tests -v

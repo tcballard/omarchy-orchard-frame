@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# Prepare the device runtime from a committed checkout, without installing it on the host.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+mkdir -p dist
+work=$(mktemp -d)
+trap 'rm -rf -- "$work"' EXIT
+mkdir -p "$work/orchard-frame/wheels"
+git archive HEAD -- assets examples build frame.py orchard-frame phone.html photos.py receiver.py ui.py uninstall requirements.txt wheels.sha256 VERSION LICENSE CREDITS.md README.md XPS-HANDOFF.md | tar -x -C "$work/orchard-frame"
+version=$(cat "$work/orchard-frame/VERSION")
+out="$PWD/dist/Orchard-Frame-v${version}-ARM64.tar.gz"
+(
+  cd "$work/orchard-frame"
+  for v in 3.13 3.14; do
+    python3 -m pip download --disable-pip-version-check --only-binary=:all: \
+      --platform manylinux_2_28_aarch64 --platform manylinux2014_aarch64 \
+      --python-version "$v" --implementation cp --dest wheels -r requirements.txt
+  done
+  sha256sum -c wheels.sha256
+  diff -u <(awk '{print $2}' wheels.sha256 | LC_ALL=C sort) <(find wheels -name '*.whl' | LC_ALL=C sort)
+)
+tar -C "$work" -czf "$work/kit.tar.gz" orchard-frame
+mv "$work/kit.tar.gz" "$out"
+echo "$out"

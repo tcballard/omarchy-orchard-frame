@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Orchard Frame</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#191a19;color:#fffaf0;font:16px system-ui}main{margin:auto;max-width:470px;padding:40px 26px}header,footer{display:flex;align-items:center;gap:12px}header{font-weight:550;letter-spacing:-.4px}svg{width:30px;color:#f7c691}h1{margin:48px 0 12px;font:normal 38px/1.08 Georgia,serif;letter-spacing:-1.2px}p,footer{color:#c4c0b8;line-height:1.5;margin:12px 0 24px}footer{margin-top:34px;border-top:1px solid #393a36;padding-top:20px;font-size:13px}footer svg{width:17px;color:#c4c0b8}button,label{display:block;padding:16px;background:#f8d2a6;color:#241c12;border:0;border-radius:32px;font:600 16px system-ui;text-align:center;width:100%;cursor:pointer;margin:12px 0}button:disabled{opacity:.5}#preview{width:100%;height:34vh;object-fit:contain;background:#121211;border-radius:16px}#code{font-size:42px;letter-spacing:6px;font-variant-numeric:tabular-nums}#msg{color:#f8d2a6;margin:16px 0}#choose.alt{background:#313230;color:white}[hidden]{display:none!important}
+</style>
+<main>
+<header><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="26" height="24" rx="6"/><circle cx="21" cy="11" r="2.4"/><path d="M3 22l8-8 13 13m-6-6 5-5 6 6"/></svg>Orchard Frame</header>
+<h1 id="title">Connecting…</h1><p id="info">Keep the frame nearby.</p>
+<div id="code"></div>
+<section id="send" hidden>
+<img id="preview" alt="Selected photo" hidden>
+<input type="file" id="pick" hidden accept="image/jpeg,image/png,image/heic,image/heif">
+<button hidden id="submit">Send to frame</button>
+<label id="choose" for="pick">Choose a photo</label>
+</section>
+<div id="msg" role="status"></div>
+<footer><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3"/></svg>Local Wi-Fi &nbsp;·&nbsp; Encrypted &nbsp;·&nbsp; Upload only</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id), show=(t,i)=>{$('title').textContent=t;$('info').textContent=i};
+let token=location.hash.slice(1), file, url;
+history.replaceState(null,'','/');
+const post=(path,headers={},body)=>fetch(path,{method:'POST',headers:{Authorization:'Bearer '+token,...headers},body});
+function closed(){$('send').hidden=true;$('code').textContent='';show('Session closed','Open Add photos on the frame and scan the new code.')}
+async function start(){
+ try{
+ const r=await post('/pair');if(!r.ok)return closed();
+ let pin;[token,pin]=(await r.text()).split(' ');
+ show('Check the code','If this matches the number on your frame, tap Allow on the frame.');
+ $('code').textContent=pin.slice(0,3)+' '+pin.slice(3);
+ while(true){
+ await new Promise(ok=>setTimeout(ok,1200));
+ const s=await post('/status');if(!s.ok)return closed();
+ if(await s.text()==='paired')break;
+ }
+ $('code').textContent='';$('send').hidden=false;
+ show('Add a photo','This photo will appear on the frame and stay there when you disconnect.');
+ setTimeout(closed,600000)
+ }catch{closed()}
+}
+$('pick').onchange=()=>{
+ file=$('pick').files[0];if(url)URL.revokeObjectURL(url);
+ $('msg').textContent='';$('submit').hidden=$('preview').hidden=true;
+ if(!file)return;
+ if(file.size>24*1024**2){$('msg').textContent='Choose a photo under 24 MiB';return}
+ $('preview').onerror=()=>{$('preview').hidden=true;$('msg').textContent=file.name};
+ $('preview').src=url=URL.createObjectURL(file);$('preview').hidden=false;
+ $('submit').hidden=false;$('choose').className='alt';$('choose').textContent='Choose another';
+}
+$('submit').onclick=async()=>{
+ $('submit').disabled=true;$('pick').disabled=true;$('msg').textContent='Sending…';
+ try{let r=await post('/photo',{'X-Filename':encodeURIComponent(file.name)},file);
+ if(r.status===403)return closed();
+ $('msg').textContent=await r.text();
+ if(r.ok){$('submit').hidden=true;$('pick').value='';}
+ }catch{$('msg').textContent='Could not send. Check Wi-Fi and pairing.'}
+ finally{$('submit').disabled=false;$('pick').disabled=false}
+}
+start()
+</script></html>

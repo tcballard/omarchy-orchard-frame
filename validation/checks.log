@@ -1,0 +1,24 @@
+test_backlight (test_frame.Cases.test_backlight) ... ok
+test_bad_files (test_frame.Cases.test_bad_files) ... ok
+test_bounds (test_frame.Cases.test_bounds) ... ok
+test_crop_persistence (test_frame.Cases.test_crop_persistence) ... ok
+test_empty (test_frame.Cases.test_empty) ... ok
+test_heic (test_frame.Cases.test_heic) ... ok
+test_interrupt (test_frame.Cases.test_interrupt) ... ok
+test_jpeg_exif_and_fit (test_frame.Cases.test_jpeg_exif_and_fit) ... ok
+test_last_good_and_autohide (test_frame.Cases.test_last_good_and_autohide) ... ok
+test_live_schedule_with_simulated_clock (test_frame.Cases.test_live_schedule_with_simulated_clock) ... ok
+test_network_scope (test_frame.Cases.test_network_scope) ... ok
+test_no_gps_and_original_kept (test_frame.Cases.test_no_gps_and_original_kept) ... ok
+test_permissions (test_frame.Cases.test_permissions) ... ok
+test_png_alpha_and_crop (test_frame.Cases.test_png_alpha_and_crop) ... ok
+test_portrait_display (test_frame.Cases.test_portrait_display) ... ok
+test_quiet_schedule (test_frame.Cases.test_quiet_schedule) ... ok
+test_quota_and_disk_full (test_frame.Cases.test_quota_and_disk_full) ... ok
+test_revoke_during_import (test_frame.Cases.test_revoke_during_import) ... ok
+test_timeout (test_frame.Cases.test_timeout) ... ok
+
+----------------------------------------------------------------------
+Ran 19 tests in 5.820s
+
+OK

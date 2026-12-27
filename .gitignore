@@ -1,6 +1,12 @@
+__pycache__/
+*.pyc
+.venv/
+wheels/
+.ruff_cache/
 /target/
 /dist/
 /node_modules/
 *.pkg.tar.zst
 /pkgbuilds/*/src/
 /pkgbuilds/*/pkg/
+captures/

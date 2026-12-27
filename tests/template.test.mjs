@@ -35,9 +35,16 @@ test('existing policies are never overwritten',()=>{
 test('initialization preserves edited files and refuses symlink destinations',()=>{
   const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'omarchy-template-'));
   try {
-    fs.cpSync(root,tmp,{recursive:true,filter:s=>!['.git','target','dist'].includes(path.basename(s))});
+    fs.cpSync(root,tmp,{recursive:true,filter:s=>!['.venv','__pycache__','wheels','captures','.ruff_cache','.git','target','dist'].includes(path.basename(s))});
     const c=readJSON(path.join(tmp,'.template/project.json'));
-    if(c.initialized)return; // End-to-end creation is tested on the template itself.
+    if(c.initialized) {
+      const before=fs.readFileSync(path.join(tmp,'README.md'),'utf8');
+      const result=spawnSync(process.execPath,['scripts/init.mjs','--owner','tester','--repo','demo','--slug','demo','--name','Demo','--author','Test'],{cwd:tmp,encoding:'utf8'});
+      assert.notEqual(result.status,0);
+      assert.match(result.stderr,/Already initialized/);
+      assert.equal(fs.readFileSync(path.join(tmp,'README.md'),'utf8'),before);
+      return;
+    }
     const args=['scripts/init.mjs','--owner','tester','--repo','demo','--slug','demo','--name','Demo','--author','Test'];
     const run=()=>spawnSync(process.execPath,args,{cwd:tmp,encoding:'utf8'});
     fs.appendFileSync(path.join(tmp,'README.md'),'\nUser edit\n');
